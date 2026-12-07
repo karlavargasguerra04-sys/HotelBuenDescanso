@@ -1,4 +1,4 @@
-package model;
+package duoc.hotelBuenDescanso.model;
 
 public abstract class Reserva {
 
