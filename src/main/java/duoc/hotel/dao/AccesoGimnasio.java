@@ -1,4 +1,4 @@
-package duoc.hotelBuenDescanso.dao;
+package duoc.hotel.dao;
 
 public interface AccesoGimnasio {
 }
