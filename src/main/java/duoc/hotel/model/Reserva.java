@@ -1,4 +1,4 @@
-package model;
+package duoc.hotel.model;
 
 public abstract class Reserva {
     private final String codigo;
