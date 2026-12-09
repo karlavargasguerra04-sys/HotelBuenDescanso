@@ -7,7 +7,7 @@
     <groupId>duoc.hotel</groupId>
     <artifactId>HotelBuenDescanso</artifactId>
     <version>1.0</version>
-    <name>HotelBuenDescans</name>
+    <name>HotelBuenDescanso</name>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
