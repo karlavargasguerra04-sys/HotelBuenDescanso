@@ -401,7 +401,7 @@
                                     <Font name="Sylfaen" size="12.0" />
                                  </font>
                               </Text>
-                              <Text fx:id="txtEsttado" fill="#1e2022" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" GridPane.columnIndex="1">
+                              <Text fx:id="txtEstado" fill="#1e2022" strokeType="OUTSIDE" strokeWidth="0.0" text="Text" GridPane.columnIndex="1">
                                  <font>
                                     <Font name="Sylfaen" size="12.0" />
                                  </font>
