@@ -11,7 +11,7 @@ public class App extends Application {
     public void start(Stage stage) throws Exception {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("view/main-view.fxml"));
         Scene scene = new Scene(loader.load());
-        stage.setTitle("Taller Mecánico AutoFix — Registro de vehículos");
+        stage.setTitle("Hotel Buen Descanso — Registro de Habitaciones");
         stage.setScene(scene);
         stage.show();
     }
