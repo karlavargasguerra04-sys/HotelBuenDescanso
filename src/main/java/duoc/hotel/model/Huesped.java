@@ -4,7 +4,7 @@ import java.util.List;
 
 public class Huesped {
 
-    public static final MAX_RESERVAS=6;
+    public static final int MAX_RESERVAS=6;
 
     public static final List<String> NACIONALIDADES= List.of(
             "Chilena","Argentina","Peruana","Boliviana","Colombiana","Brasileña",
@@ -15,12 +15,12 @@ public class Huesped {
     private String nacionalidad;
 
     public Huesped(String rut, String nombreCompleto, String nacionalidad) {
-        this.rut=ValidarRut(rut);
+        this.rut=validarRut(rut);
         setNombreCompleto(nombreCompleto);
         setNacionalidad(nacionalidad);
     }
 
-    public static String ValidarRut(String rut){
+    public static String validarRut(String rut){
         if (rut == null || rut.isBlank()){
             throw new IllegalArgumentException("El rut no puede estar vacio");
         }

@@ -51,7 +51,7 @@ public class Superior extends Reserva{
     @Override
     public double calcularCostoEstadia(){
         double costo = PRECIO_NOCHE * getNoches();
-        if (SOFA_CAMA.equals(SalaEstar())){
+        if (SOFA_CAMA.equals(salaEstar())){
             costo += costo * RECARGO;
         }
         return costo;

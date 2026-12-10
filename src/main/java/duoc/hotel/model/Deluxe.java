@@ -1,6 +1,5 @@
 package duoc.hotel.model;
 
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Locale;
 
@@ -12,9 +11,9 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
     private static final double PRECIO_NOCHE= 50000;
     private static final double RECARGO= 0.20;
 
-    private  static double MAX_HORAS= 2;
-    private  static double MIN_HORAS_PEDIDO= 0.5;
-    private  static Locale LOCALE_CL= Locale.forLanguageTag("es-CL");
+    private static final double MAX_HORAS= 2;
+    private static final double MIN_HORAS_PEDIDO= 0.5;
+    private static final Locale LOCALE_CL= Locale.forLanguageTag("es-CL");
 
     private boolean minibar;
     private boolean terrazaPrivada;
@@ -55,15 +54,15 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
         }
         if (horasGimnasio + horas > MAX_HORAS) {
             throw new IllegalArgumentException("No se puede pedir esa cantidad: la reserva ya se usó"
-                    + formatear(horasGimnasio) + "horas y el maximo es de 2 horas");
+                    + formatear(horasGimnasio) + " horas y el maximo es de 2 horas");
         }
         horasGimnasio += horas;
     }
     @Override
     public String consultarDisponibilidad() {
         double restantes = MAX_HORAS - horasGimnasio;
-        if (restantes < 0) {
-            return "Disponible: le quedan " + formatear(restantes) + "horas";
+        if (restantes > 0) {
+            return "Disponible: le quedan " + formatear(restantes) + " horas";
         }
         return "No disponible: ya uso sus 2 horas";
     }

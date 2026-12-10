@@ -7,8 +7,8 @@ public class Standard extends Reserva {
     public static final String TIPO= "Standard";
     private static final String PREFIJO= "ST";
     private static final int CAPACIDAD = 2;
-    private static double PRECIO_NOCHE= 30000;
-    private static double RECARGO= 0.15;
+    private static final double PRECIO_NOCHE= 30000;
+    private static final double RECARGO= 0.15;
 
     private boolean wifi;
     private boolean televisor;
