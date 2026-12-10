@@ -1,4 +1,4 @@
 package duoc.hotel.conexion;
 
-public class ConexionDB {
+public class ConexionBD {
 }
