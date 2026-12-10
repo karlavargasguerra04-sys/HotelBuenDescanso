@@ -53,7 +53,7 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
             throw new IllegalArgumentException("Cada pedido de horas debe ser de 0.5 a 2 horas");
         }
         if (horasGimnasio + horas > MAX_HORAS) {
-            throw new IllegalArgumentException("No se puede pedir esa cantidad: la reserva ya se usó"
+            throw new IllegalArgumentException("No se puede pedir esa cantidad: la reserva ya se usó "
                     + formatear(horasGimnasio) + " horas y el maximo es de 2 horas");
         }
         horasGimnasio += horas;
