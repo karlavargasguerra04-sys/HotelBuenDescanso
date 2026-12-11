@@ -17,4 +17,5 @@ public interface ReservaDao {
     int contarPorHuesped(String rutHuesped) throws PersistenciaException;
 
     List<Huesped> obtenerHuespedes() throws PersistenciaException;
+
 }
