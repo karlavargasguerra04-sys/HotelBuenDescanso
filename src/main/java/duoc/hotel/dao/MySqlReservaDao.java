@@ -13,41 +13,59 @@ public class MySqlReservaDao implements ReservaDao {
     private static final int ERROR_DUPLICADO = 1062;
 
     private static final String SQL_OBTENER_TODOS = """
-        SELECT codigo, rut_huesped, nombre_huesped, nacionalidad, 
-               tipo_habitacion, fecha_inicio, noches, personas, 
-               estado, wifi, televisor, banera, sofa_cama, minibar, 
-               terraza_privada, horas_gimnasio
-        FROM reservas
+        SELECT codigo, r.rut_huesped, h.nombre_huesped,
+               h.nacionalidad, tipo_habitacion, fecha_inicio,
+               noches, personas, estado, wifi, televisor,
+               banera, sofa_cama, minibar, terraza_privada,
+               horas_gimnasio
+        FROM reservas r
+        JOIN huespedes h ON h.rut_huesped = r.rut_huesped
         ORDER BY codigo
         """;
 
-    private static final String SQL_INSERTAR= """
-            INSERT INTO reservas
-                (rut_huesped, nombre_huesped, nacionalidad, fecha_inicio, noches, personas, estado,
-                wifi, televisor, banera, sofa_cama, minibar, terraza_privada, horas_gimnasio, total,
-                codigo, tipo_habitacion)
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
+    private static final String SQL_INSERTAR = """
+        INSERT INTO reservas
+            (rut_huesped, fecha_inicio, noches, personas,
+             estado, wifi, televisor, banera, sofa_cama,
+             minibar, terraza_privada, horas_gimnasio,
+             tipo_habitacion, codigo)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """;
 
-    private static  final String SQL_ACTUALIZAR= """
-            UPDATE reservas
-            SET rut_huesped= ?, nombre_huesped= ?, nacionalidad= ?, fecha_inicio= ?,
-                noches= ?, personas= ?, estado= ?, wifi= ?, televisor= ?, banera= ?,
-                sofa_cama= ?, minibar= ?, terraza_privada= ?, horas_gimnasio= ?, total= ?
-            WHERE codigo= ?
-            """;
+    private static final String SQL_ACTUALIZAR = """
+        UPDATE reservas
+        SET rut_huesped = ?, fecha_inicio = ?, noches = ?,
+            personas = ?, estado = ?, wifi = ?, televisor = ?,
+            banera = ?, sofa_cama = ?, minibar = ?,
+            terraza_privada = ?, horas_gimnasio = ?,
+            tipo_habitacion = ?
+        WHERE codigo = ?
+        """;
 
     private static final String SQL_ELIMINAR= "DELETE FROM reservas WHERE codigo= ?";
 
     private static final String SQL_CONTAR_POR_HUESPED= "SELECT COUNT(*) FROM reservas WHERE rut_huesped= ?";
 
-    private static final  String SQL_OBTENER_HUESPEDES= """
-            SELECT DISTINCT rut_huesped, nombre_huesped, nacionalidad
-            FROM reservas
-            ORDER BY nombre_huesped
-            """;
+    private static final String SQL_OBTENER_HUESPEDES = """
+        SELECT rut_huesped, nombre_huesped, nacionalidad
+        FROM huespedes
+        ORDER BY nombre_huesped
+        """;
 
-    private static final String SQL_SINCRONIZAR_HUESPED= "UPDATE reservas SET nombre_huesped= ?, nacionalidad= ? WHERE rut_huesped= ?";
+    private static final String SQL_BUSCAR_HUESPED =
+            "SELECT rut_huesped FROM huespedes WHERE rut_huesped = ?";
+
+    private static final String SQL_REGISTRAR_HUESPED = """
+        INSERT INTO huespedes
+            (rut_huesped, nombre_huesped, nacionalidad)
+        VALUES (?, ?, ?)
+        """;
+
+    private static final String SQL_EDITAR_HUESPED = """
+        UPDATE huespedes
+        SET nombre_huesped = ?, nacionalidad = ?
+        WHERE rut_huesped = ?
+        """;
 
     @Override
     public List<Reserva> obtenerTodos() throws PersistenciaException {
@@ -106,52 +124,73 @@ public class MySqlReservaDao implements ReservaDao {
                     "No fue posible obtener las reservas desde la base de datos.", e);
         }
     }
-    
+
     @Override
-    public void insertar(Reserva reserva, Huesped huesped) throws PersistenciaException{
+    public void insertar(Reserva reserva, Huesped huesped)
+            throws PersistenciaException {
         verificarDatos(reserva, huesped, "insertar");
+        try (Connection conexion = ConexionBD.getConnection()) {
+            conexion.setAutoCommit(false);
+            try {
+                sincronizarHuesped(conexion, huesped);
+                try (PreparedStatement sentencia =
+                             conexion.prepareStatement(SQL_INSERTAR)) {
 
-        try (Connection conexion = ConexionBD.getConnection();
-             PreparedStatement sentencia = conexion.prepareStatement(SQL_INSERTAR)) {
+                    asignarParametrosReserva(sentencia, reserva, huesped);
 
-            asignarParametrosReserva(sentencia, reserva, reserva.getHuesped());
-             sentencia.setString(16, reserva.getCodigo());
-             sentencia.setString(17, reserva.getTipo());
-
-            if (sentencia.executeUpdate() != 1) {
-                throw new PersistenciaException("No se pudo insertar la reserva.");
+                    if (sentencia.executeUpdate() != 1) {
+                        throw new SQLException(
+                                "La inserción no guardó exactamente una fila.");
+                    }
+                }
+                conexion.commit();
+            } catch (SQLException | PersistenciaException e) {
+                try {
+                    conexion.rollback();
+                } catch (SQLException errorDeReversion) {
+                    e.addSuppressed(errorDeReversion);
+                }
+                throw e;
             }
-            sincronizarHuesped(conexion, reserva.getHuesped());
-
-        }catch (SQLException e) {
+        } catch (SQLException e) {
             if (e.getErrorCode() == ERROR_DUPLICADO) {
                 throw new PersistenciaException(
-                        "Ya existe una reserva con el código " + reserva.getCodigo() + ".", e);
+                        "Ya existe una reserva con el código "
+                                + reserva.getCodigo(), e);
             }
             throw new PersistenciaException(
-                    "No fue posible insertar la reserva en la base de datos.", e);
+                    "No fue posible insertar la reserva.", e);
         }
     }
 
     @Override
-    public void actualizar(Reserva reserva, Huesped huesped) throws PersistenciaException {
+    public void actualizar(Reserva reserva, Huesped huesped)
+            throws PersistenciaException {
         verificarDatos(reserva, huesped, "actualizar");
-
-        try (Connection conexion = ConexionBD.getConnection();
-             PreparedStatement sentencia = conexion.prepareStatement(SQL_ACTUALIZAR)) {
-
-            asignarParametrosReserva(sentencia, reserva, reserva.getHuesped());
-            sentencia.setString(16, reserva.getCodigo());
-
-            if (sentencia.executeUpdate() != 1) {
-                throw new PersistenciaException(
-                        "No se pudo actualizar: la reserva ya no existe en la base de datos.");
+        try (Connection conexion = ConexionBD.getConnection()) {
+            conexion.setAutoCommit(false);
+            try (PreparedStatement datos =
+                         conexion.prepareStatement(SQL_EDITAR_HUESPED);
+                 PreparedStatement sentencia =
+                         conexion.prepareStatement(SQL_ACTUALIZAR)) {
+                sincronizarHuesped(conexion, huesped);
+                datos.setString(1, huesped.getNombreCompleto());
+                datos.setString(2, huesped.getNacionalidad());
+                datos.setString(3, huesped.getRut());
+                datos.executeUpdate();
+                asignarParametrosReserva(sentencia, reserva, huesped);
+                if (sentencia.executeUpdate() != 1) {
+                    throw new PersistenciaException(
+                            "No se pudo actualizar la reserva.");
+                }
+                conexion.commit();
+            } catch (SQLException | PersistenciaException e) {
+                conexion.rollback();
+                throw e;
             }
-            sincronizarHuesped(conexion, reserva.getHuesped());
-
         } catch (SQLException e) {
             throw new PersistenciaException(
-                    "No fue posible actualizar la reserva en la base de datos.", e);
+                    "No se pudo actualizar la reserva.", e);
         }
     }
 
@@ -246,28 +285,38 @@ public class MySqlReservaDao implements ReservaDao {
         }
 
         sentencia.setString(1, huesped.getRut());
-        sentencia.setString(2, huesped.getNombreCompleto());
-        sentencia.setString(3, huesped.getNacionalidad());
-        sentencia.setDate(4, Date.valueOf(reserva.getFechaInicio()));
-        sentencia.setInt(5, reserva.getNoches());
-        sentencia.setInt(6, reserva.getPersonas());
-        sentencia.setString(7, reserva.getEstado());
-        sentencia.setBoolean(8, wifi);
-        sentencia.setBoolean(9, televisor);
-        sentencia.setBoolean(10, banera);
-        sentencia.setBoolean(11, sofaCama);
-        sentencia.setBoolean(12, minibar);
-        sentencia.setBoolean(13, terraza);
-        sentencia.setDouble(14, horasGimnasio);
-        sentencia.setInt(15, (int) Math.round(reserva.calcularCostoEstadia()));
+        sentencia.setDate(2, Date.valueOf(reserva.getFechaInicio()));
+        sentencia.setInt(3, reserva.getNoches());
+        sentencia.setInt(4, reserva.getPersonas());
+        sentencia.setString(5, reserva.getEstado());
+        sentencia.setBoolean(6, wifi);
+        sentencia.setBoolean(7, televisor);
+        sentencia.setBoolean(8, banera);
+        sentencia.setBoolean(9, sofaCama);
+        sentencia.setBoolean(10, minibar);
+        sentencia.setBoolean(11, terraza);
+        sentencia.setDouble(12, horasGimnasio);
+        sentencia.setString(13, reserva.getTipo());
+        sentencia.setString(14, reserva.getCodigo());
     }
 
-    private void sincronizarHuesped(Connection conexion, Huesped huesped) throws SQLException {
-        try (PreparedStatement sentencia = conexion.prepareStatement(SQL_SINCRONIZAR_HUESPED)) {
-            sentencia.setString(1, huesped.getNombreCompleto());
-            sentencia.setString(2, huesped.getNacionalidad());
-            sentencia.setString(3, huesped.getRut());
-            sentencia.executeUpdate();
+    private void sincronizarHuesped(Connection conexion, Huesped huesped)
+            throws SQLException {
+        try (PreparedStatement buscar =
+                     conexion.prepareStatement(SQL_BUSCAR_HUESPED)) {
+            buscar.setString(1, huesped.getRut());
+            try (ResultSet resultados = buscar.executeQuery()) {
+                if (resultados.next()) {
+                    return;
+                }
+            }
+        }
+        try (PreparedStatement datos =
+                     conexion.prepareStatement(SQL_REGISTRAR_HUESPED)) {
+            datos.setString(1, huesped.getRut());
+            datos.setString(2, huesped.getNombreCompleto());
+            datos.setString(3, huesped.getNacionalidad());
+            datos.executeUpdate();
         }
     }
 
