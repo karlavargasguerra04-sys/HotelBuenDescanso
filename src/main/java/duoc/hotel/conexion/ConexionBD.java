@@ -8,7 +8,7 @@ public class ConexionBD {
 
     private static final String URL = "jdbc:mysql://localhost:3306/HotelBuenDescanso";
     private static final String USUARIO = "root";
-    private static final String CLAVE = "system";
+    private static final String CLAVE = "";
 
     private ConexionBD() {
     }
