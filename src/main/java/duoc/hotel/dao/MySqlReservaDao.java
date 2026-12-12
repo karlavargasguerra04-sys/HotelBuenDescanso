@@ -1,4 +1,278 @@
 package duoc.hotel.dao;
 
-public class MySqlReservaDao {
+import duoc.hotel.conexion.ConexionBD;
+import duoc.hotel.model.*;
+
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MySqlReservaDao implements ReservaDao {
+
+    private static final int ERROR_DUPLICADO = 1062;
+
+    private static final String SQL_OBTENER_TODOS= """
+            SELECT codigo, rut_huesped, tipo_habitacion, fecha_inicio, noches, personas, estado,
+                   wifi, televisor, banera, sofa_cama, minibar, terraza_privada, horas_gimnasio
+            FROM reservas
+            ORDER BY codigo
+            """;
+    private static final String SQL_INSERTAR= """
+            INSERT INTO reservas
+                (rut_huesped, nombre_huesped, nacionalidad, fecha_inicio, noches, personas, estado,
+                wifi, televisor, banera, sofa_cama, minibar, terraza_privada, horas_gimnasio, total,
+                codigo, tipo_habitacion)
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+    private static  final String SQL_ACTUALIZAR= """
+            UPDATE reservas
+            SET rut_huesped= ?, nombre_huesped= ?, nacionalidad= ?, fecha_inicio= ?,
+                noches= ?, personas= ?, estado= ?, wifi= ?, televisor= ?, banera= ?,
+                sofa_cama= ?, minibar= ?, terraza_privada= ?, horas_gimnasio= ?, total= ?
+            WHERE codigo= ?
+            """;
+
+    private static final String SQL_ELIMINAR= "DELETE FROM reservas WHERE codigo= ?";
+
+    private static final String SQL_CONTAR_POR_HUESPED= "SELECT COUNT(*) FROM reservas WHERE rut_huesped= ?";
+
+    private static final  String SQL_OBTENER_HUESPEDES= """
+            SELECT DISTINCT rut_huesped, nobre_huesped, nacionalidad
+            FROM reservas
+            ORDER BY nombre_huesped
+            """;
+
+    private static final String SQL_SINCRONIZAR_HUESPED= "UPDATE reservas SET nombre_huesped= ?, nacionalidad= ? WHERE rut_huesped= ?";
+
+    @Override
+    public List<Reserva> obtenerTodos() throws PersistenciaException {
+        List<Reserva> reservas = new ArrayList<>();
+        
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_OBTENER_TODOS);
+             ResultSet resultados = sentencia.executeQuery()) {
+
+            while (resultados.next()) {
+                String codigo = resultados.getString("codigo");
+                String rutHuesped = resultados.getString("rut_huesped");
+                String tipo = resultados.getString("tipo_habitacion");
+                LocalDate fechaInicio = resultados.getDate("fecha_inicio").toLocalDate();
+                int noches = resultados.getInt("noches");
+                int personas = resultados.getInt("personas");
+                String estado = resultados.getString("estado");
+                Reserva reserva;
+                
+                if (Standard.TIPO.equals(tipo)) {
+                    boolean wifi = resultados.getBoolean("wifi");
+                    boolean televisor = resultados.getBoolean("televisor");
+                    reserva = new Standard(codigo, rutHuesped, fechaInicio,
+                            noches, personas, wifi, televisor);
+
+                } else if (Superior.TIPO.equals(tipo)) {
+                    boolean banera = resultados.getBoolean("banera");
+                    String salaEstar = resultados.getBoolean("sofa_cama")
+                            ? Superior.SOFA_CAMA : Superior.NORMAL;
+                    reserva = new Superior(codigo, rutHuesped, fechaInicio,
+                            noches, personas, banera, salaEstar);
+
+                } else if (Deluxe.TIPO.equals(tipo)) {
+                    boolean minibar = resultados.getBoolean("minibar");
+                    boolean terraza = resultados.getBoolean("terraza_privada");
+                    Deluxe deluxe = new Deluxe(codigo, rutHuesped, fechaInicio,
+                            noches, personas, minibar, terraza);
+                    deluxe.setHorasGimnasio(resultados.getDouble("horas_gimnasio"));
+                    reserva = deluxe;
+
+                } else {
+                    throw new SQLException("Tipo de habitación desconocido: " + tipo);
+                }
+                reserva.setEstado(estado);
+                reservas.add(reserva);
+            }
+
+            return reservas;
+
+        } catch (SQLException | IllegalArgumentException e) {
+            throw new PersistenciaException(
+                    "No fue posible obtener las reservas desde la base de datos.", e);
+        }
+    }
+    
+    @Override
+    public void insertar(Reserva reserva, Huesped huesped) throws PersistenciaException{
+        verificarDatos(reserva, huesped, "insertar");
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_INSERTAR)) {
+
+             asignarParametrosReserva(sentencia, reserva, huesped);
+             sentencia.setString(16, reserva.getCodigo());
+             sentencia.setString(17, reserva.getTipo());
+
+            if (sentencia.executeUpdate() != 1) {
+                throw new PersistenciaException("No se pudo insertar la reserva.");
+            }
+            sincronizarHuesped(conexion, huesped);
+        }catch (SQLException e) {
+            if (e.getErrorCode() == ERROR_DUPLICADO) {
+                throw new PersistenciaException(
+                        "Ya existe una reserva con el código " + reserva.getCodigo() + ".", e);
+            }
+            throw new PersistenciaException(
+                    "No fue posible insertar la reserva en la base de datos.", e);
+        }
+    }
+
+    @Override
+    public void actualizar(Reserva reserva, Huesped huesped) throws PersistenciaException {
+        verificarDatos(reserva, huesped, "actualizar");
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_ACTUALIZAR)) {
+
+            asignarParametrosReserva(sentencia, reserva, huesped);
+            sentencia.setString(16, reserva.getCodigo());
+
+            if (sentencia.executeUpdate() != 1) {
+                throw new PersistenciaException(
+                        "No se pudo actualizar: la reserva ya no existe en la base de datos.");
+            }
+            sincronizarHuesped(conexion, huesped);
+
+        } catch (SQLException e) {
+            throw new PersistenciaException(
+                    "No fue posible actualizar la reserva en la base de datos.", e);
+        }
+    }
+
+    @Override
+    public void eliminar(String codigo) throws PersistenciaException {
+        if (codigo == null || codigo.isBlank()) {
+            throw new PersistenciaException("No se pudo eliminar: código de reserva inválido.");
+        }
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_ELIMINAR)) {
+
+            sentencia.setString(1, codigo);
+            if (sentencia.executeUpdate() != 1) {
+                throw new PersistenciaException(
+                        "No se pudo eliminar: la reserva ya no existe en la base de datos.");
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException(
+                    "No fue posible eliminar la reserva en la base de datos.", e);
+        }
+    }
+
+    @Override
+    public int contarPorHuesped(String rutHuesped) throws PersistenciaException {
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_CONTAR_POR_HUESPED)) {
+
+            sentencia.setString(1, rutHuesped);
+
+            try (ResultSet resultados = sentencia.executeQuery()) {
+                resultados.next();
+                return resultados.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException(
+                    "No fue posible consultar las reservas del huésped en la base de datos.", e);
+        }
+    }
+
+    @Override
+    public List<Huesped> obtenerHuespedes() throws PersistenciaException {
+        List<Huesped> huespedes = new ArrayList<>();
+
+        try (Connection conexion = ConexionBD.getConnection();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_OBTENER_HUESPEDES);
+             ResultSet resultados = sentencia.executeQuery()) {
+
+            while (resultados.next()) {
+                huespedes.add(new Huesped(
+                        resultados.getString("rut_huesped"),
+                        resultados.getString("nombre_huesped"),
+                        resultados.getString("nacionalidad")));
+            }
+
+            return huespedes;
+
+        } catch (SQLException | IllegalArgumentException e) {
+            throw new PersistenciaException(
+                    "No fue posible obtener los huéspedes desde la base de datos.", e);
+        }
+    }
+
+    private void asignarParametrosReserva(PreparedStatement sentencia, Reserva reserva, Huesped huesped)
+            throws SQLException, PersistenciaException {
+
+        boolean wifi = false;
+        boolean televisor = false;
+        boolean banera = false;
+        boolean sofaCama = false;
+        boolean minibar = false;
+        boolean terraza = false;
+        double horasGimnasio = 0;
+
+        if (reserva instanceof Standard standard) {
+            wifi = standard.isWifi();
+            televisor = standard.isTelevisor();
+
+        } else if (reserva instanceof Superior superior) {
+            banera = superior.isBanera();
+            sofaCama = Superior.SOFA_CAMA.equals(superior.getSalaEstar());
+
+        } else if (reserva instanceof Deluxe deluxe) {
+            minibar = deluxe.isMinibar();
+            terraza = deluxe.isTerrazaPrivada();
+            horasGimnasio = deluxe.getHorasGimnasio();
+
+        } else {
+            throw new PersistenciaException("No se pudo guardar: tipo de reserva no reconocido.");
+        }
+
+        sentencia.setString(1, huesped.getRut());
+        sentencia.setString(2, huesped.getNombreCompleto());
+        sentencia.setString(3, huesped.getNacionalidad());
+        sentencia.setDate(4, Date.valueOf(reserva.getFechaInicio()));
+        sentencia.setInt(5, reserva.getNoches());
+        sentencia.setInt(6, reserva.getPersonas());
+        sentencia.setString(7, reserva.getEstado());
+        sentencia.setBoolean(8, wifi);
+        sentencia.setBoolean(9, televisor);
+        sentencia.setBoolean(10, banera);
+        sentencia.setBoolean(11, sofaCama);
+        sentencia.setBoolean(12, minibar);
+        sentencia.setBoolean(13, terraza);
+        sentencia.setDouble(14, horasGimnasio);
+        sentencia.setInt(15, (int) Math.round(reserva.calcularCostoEstadia()));
+    }
+
+    private void sincronizarHuesped(Connection conexion, Huesped huesped) throws SQLException {
+        try (PreparedStatement sentencia = conexion.prepareStatement(SQL_SINCRONIZAR_HUESPED)) {
+            sentencia.setString(1, huesped.getNombreCompleto());
+            sentencia.setString(2, huesped.getNacionalidad());
+            sentencia.setString(3, huesped.getRut());
+            sentencia.executeUpdate();
+        }
+    }
+
+    private void verificarDatos(Reserva reserva, Huesped huesped, String operacion)
+            throws PersistenciaException {
+        if (reserva == null || huesped == null) {
+            throw new PersistenciaException(
+                    "No se pudo " + operacion + ": reserva o huésped no informados.");
+        }
+        if (!reserva.getRutHuesped().equals(huesped.getRut())) {
+            throw new PersistenciaException(
+                    "No se pudo " + operacion + ": el huésped no corresponde a la reserva.");
+        }
+    }
+
 }
