@@ -1,5 +1,10 @@
 package duoc.hotel.controller;
 
+import duoc.hotel.dao.MySqlReservaDao;
+import duoc.hotel.model.Reserva;
+import duoc.hotel.repository.ReservaRepository;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
@@ -12,15 +17,15 @@ public class MainController {
     // DATOS HUESPED
     @FXML private TextField txtRut;
     @FXML private TextField txtNombre;
-    @FXML private ComboBox cbNacionalidad;
+    @FXML private ComboBox<String> cbNacionalidad;
 
     // DATOS DE LA RESERVA
     @FXML private TextField txtCodigo;
-    @FXML private ComboBox cbTipo;
+    @FXML private ComboBox<String> cbTipo;
     @FXML private DatePicker dpInicial;
     @FXML private TextField txtNoches;
     @FXML private TextField txtPersonas;
-    @FXML private ComboBox cbEstado;
+    @FXML private ComboBox<String> cbEstado;
 
     // DATOS RESERVA STANDARD
     @FXML private GridPane gpStandard;
@@ -45,16 +50,16 @@ public class MainController {
     @FXML private Text txtEstado;
 
     // RESERVAS
-    @FXML private TableView tabla;
-    @FXML private TableColumn colCodigo;
-    @FXML private TableColumn colRut;
-    @FXML private TableColumn colNombre;
-    @FXML private TableColumn colNacionalidad;
-    @FXML private TableColumn colTipo;
-    @FXML private TableColumn colFecha;
-    @FXML private TableColumn colNoches;
-    @FXML private TableColumn colPersonas;
-    @FXML private TableColumn colTotal;
+    @FXML private TableView<Reserva> tabla;
+    @FXML private TableColumn<Reserva, String> colCodigo;
+    @FXML private TableColumn<Reserva, String> colRut;
+    @FXML private TableColumn<Reserva, String> colNombre;
+    @FXML private TableColumn<Reserva, String> colNacionalidad;
+    @FXML private TableColumn<Reserva, String> colTipo;
+    @FXML private TableColumn<Reserva, String> colFecha;
+    @FXML private TableColumn<Reserva, Integer> colNoches;
+    @FXML private TableColumn<Reserva, Integer> colPersonas;
+    @FXML private TableColumn<Reserva, String> colTotal;
 
     // BOTONES
     @FXML private Button btnRegistrar;
@@ -63,5 +68,14 @@ public class MainController {
     @FXML private Button btnLimpiar;
     //endregion
 
+    private final ObservableList<Reserva> filas =
+            FXCollections.observableArrayList();
+
+    private final ReservaRepository repository =
+            new ReservaRepository(
+                    new MySqlReservaDao()
+            );
+
+    private Reserva enEdicion;
 
 }
