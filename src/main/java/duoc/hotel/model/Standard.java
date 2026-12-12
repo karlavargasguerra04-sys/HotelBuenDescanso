@@ -6,7 +6,6 @@ public class Standard extends Reserva {
 
     public static final String TIPO= "Standard";
     private static final String PREFIJO= "ST";
-    private static final int CAPACIDAD = 2;
     private static final double PRECIO_NOCHE= 30000;
     private static final double RECARGO= 0.15;
 
@@ -38,10 +37,6 @@ public class Standard extends Reserva {
     @Override
     public String getPrefijoCodigo(){
         return PREFIJO;
-    }
-    @Override
-    public int getCapacidadMaxima(){
-        return CAPACIDAD;
     }
     @Override
     public double calcularCostoEstadia(){

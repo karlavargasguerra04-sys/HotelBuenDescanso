@@ -7,7 +7,6 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
 
     public static final String TIPO= "Deluxe";
     private static final String PREFIJO= "DE";
-    private static  final int CAPACIDAD= 2;
     private static final double PRECIO_NOCHE= 50000;
     private static final double RECARGO= 0.20;
 
@@ -76,10 +75,6 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
     @Override
     public String getPrefijoCodigo(){
         return PREFIJO;
-    }
-    @Override
-    public int getCapacidadMaxima(){
-        return CAPACIDAD;
     }
     @Override
     public double calcularCostoEstadia(){

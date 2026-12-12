@@ -76,19 +76,19 @@ public abstract class Reserva {
         }
         this.noches = noches;
     }
+
     public int getPersonas() {
         return personas;
     }
     public void setPersonas(int personas) {
-        if(personas < 1 || personas > 4) {
-            throw new IllegalArgumentException("La cantidad de personas debe estar entre 1 y 4");
-        }
-        if (personas > getCapacidadMaxima()) {
-            throw new IllegalArgumentException("Una reserva " + getTipo() + " admite como máximo "
-                    + getCapacidadMaxima() + " personas");
+        if (personas < 1 || personas > 4) {
+            throw new IllegalArgumentException(
+                    "La cantidad de personas debe estar entre 1 y 4"
+            );
         }
         this.personas = personas;
     }
+
     public String getEstado() {
         return estado;
     }
@@ -109,6 +109,5 @@ public abstract class Reserva {
     }
     public abstract String getTipo();
     public abstract String getPrefijoCodigo();
-    public abstract int getCapacidadMaxima();
     public abstract double calcularCostoEstadia();
 }

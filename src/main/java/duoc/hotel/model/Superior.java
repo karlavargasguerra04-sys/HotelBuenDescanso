@@ -8,7 +8,6 @@ public class Superior extends Reserva{
     public static final String SOFA_CAMA= "Sofá cama";
     public static final String NORMAL= "Normal";
     private static final String PREFIJO= "SU";
-    private static  final int CAPACIDAD= 2;
     private static final double PRECIO_NOCHE= 40000;
     private static final double RECARGO= 0.10;
 
@@ -43,10 +42,6 @@ public class Superior extends Reserva{
     @Override
     public String getPrefijoCodigo() {
         return PREFIJO;
-    }
-    @Override
-    public int getCapacidadMaxima(){
-        return CAPACIDAD;
     }
     @Override
     public double calcularCostoEstadia(){
