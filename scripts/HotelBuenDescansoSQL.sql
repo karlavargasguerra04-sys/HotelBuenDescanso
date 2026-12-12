@@ -1,5 +1,5 @@
 CREATE DATABASE IF NOT EXISTS HotelBuenDescanso CHARACTER SET utf8mb4;
-USE HoterlBuenDescanso;
+USE HotelBuenDescanso;
 
 CREATE TABLE huespedes (
     rut_huesped VARCHAR(10) NOT NULL,
