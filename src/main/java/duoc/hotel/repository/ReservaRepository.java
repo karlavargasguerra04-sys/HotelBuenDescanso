@@ -60,7 +60,7 @@ public class ReservaRepository {
     }
 
     public void actualizar(Reserva seleccionada, Reserva editada) throws PersistenciaException {
-        if (seleccionada == null || reservas.contains(seleccionada)) {
+        if (seleccionada == null || !reservas.contains(seleccionada)) {
             throw new IllegalArgumentException("Seleccione una reserva para actualizar.");
         }
         if (editada == null) {
