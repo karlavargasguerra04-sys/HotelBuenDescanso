@@ -14,35 +14,42 @@ public class Superior extends Reserva{
     private boolean banera;
     private String salaEstar;
 
-    public Superior(String codigo, String rutHuesped, LocalDate fechaInicio,
+    public Superior(String codigo, Huesped huesped, LocalDate fechaInicio,
                     int noches, int personas, boolean banera, String salaEstar) {
-        super(codigo, rutHuesped, fechaInicio, noches, personas);
+        super(codigo, huesped, fechaInicio, noches, personas);
         this.banera = banera;
         setSalaEstar(salaEstar);
     }
+
     public boolean isBanera() {
         return banera;
     }
+
     public void setBanera(boolean banera) {
         this.banera = banera;
     }
+
     public String getSalaEstar() {
         return salaEstar;
     }
+
     public void setSalaEstar(String salaEstar) {
         if (!SOFA_CAMA.equals(salaEstar) && !NORMAL.equals(salaEstar)) {
             throw new IllegalArgumentException("La sala de estar debe ser sofá cama o Normal");
         }
         this.salaEstar = salaEstar;
     }
+
     @Override
     public String getTipo() {
         return TIPO;
     }
+
     @Override
     public String getPrefijoCodigo() {
         return PREFIJO;
     }
+
     @Override
     public double calcularCostoEstadia(){
         double costo = PRECIO_NOCHE * getNoches();

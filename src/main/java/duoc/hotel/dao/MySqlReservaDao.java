@@ -12,12 +12,15 @@ public class MySqlReservaDao implements ReservaDao {
 
     private static final int ERROR_DUPLICADO = 1062;
 
-    private static final String SQL_OBTENER_TODOS= """
-            SELECT codigo, rut_huesped, tipo_habitacion, fecha_inicio, noches, personas, estado,
-                   wifi, televisor, banera, sofa_cama, minibar, terraza_privada, horas_gimnasio
-            FROM reservas
-            ORDER BY codigo
-            """;
+    private static final String SQL_OBTENER_TODOS = """
+        SELECT codigo, rut_huesped, nombre_huesped, nacionalidad, 
+               tipo_habitacion, fecha_inicio, noches, personas, 
+               estado, wifi, televisor, banera, sofa_cama, minibar, 
+               terraza_privada, horas_gimnasio
+        FROM reservas
+        ORDER BY codigo
+        """;
+
     private static final String SQL_INSERTAR= """
             INSERT INTO reservas
                 (rut_huesped, nombre_huesped, nacionalidad, fecha_inicio, noches, personas, estado,
@@ -56,7 +59,11 @@ public class MySqlReservaDao implements ReservaDao {
 
             while (resultados.next()) {
                 String codigo = resultados.getString("codigo");
-                String rutHuesped = resultados.getString("rut_huesped");
+                Huesped huesped = new Huesped(
+                        resultados.getString("rut_huesped"),
+                        resultados.getString("nombre_huesped"),
+                        resultados.getString("nacionalidad")
+                );
                 String tipo = resultados.getString("tipo_habitacion");
                 LocalDate fechaInicio = resultados.getDate("fecha_inicio").toLocalDate();
                 int noches = resultados.getInt("noches");
@@ -67,20 +74,20 @@ public class MySqlReservaDao implements ReservaDao {
                 if (Standard.TIPO.equals(tipo)) {
                     boolean wifi = resultados.getBoolean("wifi");
                     boolean televisor = resultados.getBoolean("televisor");
-                    reserva = new Standard(codigo, rutHuesped, fechaInicio,
+                    reserva = new Standard(codigo, huesped, fechaInicio,
                             noches, personas, wifi, televisor);
 
                 } else if (Superior.TIPO.equals(tipo)) {
                     boolean banera = resultados.getBoolean("banera");
                     String salaEstar = resultados.getBoolean("sofa_cama")
                             ? Superior.SOFA_CAMA : Superior.NORMAL;
-                    reserva = new Superior(codigo, rutHuesped, fechaInicio,
+                    reserva = new Superior(codigo, huesped, fechaInicio,
                             noches, personas, banera, salaEstar);
 
                 } else if (Deluxe.TIPO.equals(tipo)) {
                     boolean minibar = resultados.getBoolean("minibar");
                     boolean terraza = resultados.getBoolean("terraza_privada");
-                    Deluxe deluxe = new Deluxe(codigo, rutHuesped, fechaInicio,
+                    Deluxe deluxe = new Deluxe(codigo, huesped, fechaInicio,
                             noches, personas, minibar, terraza);
                     deluxe.setHorasGimnasio(resultados.getDouble("horas_gimnasio"));
                     reserva = deluxe;
@@ -107,14 +114,15 @@ public class MySqlReservaDao implements ReservaDao {
         try (Connection conexion = ConexionBD.getConnection();
              PreparedStatement sentencia = conexion.prepareStatement(SQL_INSERTAR)) {
 
-             asignarParametrosReserva(sentencia, reserva, huesped);
+            asignarParametrosReserva(sentencia, reserva, reserva.getHuesped());
              sentencia.setString(16, reserva.getCodigo());
              sentencia.setString(17, reserva.getTipo());
 
             if (sentencia.executeUpdate() != 1) {
                 throw new PersistenciaException("No se pudo insertar la reserva.");
             }
-            sincronizarHuesped(conexion, huesped);
+            sincronizarHuesped(conexion, reserva.getHuesped());
+
         }catch (SQLException e) {
             if (e.getErrorCode() == ERROR_DUPLICADO) {
                 throw new PersistenciaException(
@@ -132,14 +140,14 @@ public class MySqlReservaDao implements ReservaDao {
         try (Connection conexion = ConexionBD.getConnection();
              PreparedStatement sentencia = conexion.prepareStatement(SQL_ACTUALIZAR)) {
 
-            asignarParametrosReserva(sentencia, reserva, huesped);
+            asignarParametrosReserva(sentencia, reserva, reserva.getHuesped());
             sentencia.setString(16, reserva.getCodigo());
 
             if (sentencia.executeUpdate() != 1) {
                 throw new PersistenciaException(
                         "No se pudo actualizar: la reserva ya no existe en la base de datos.");
             }
-            sincronizarHuesped(conexion, huesped);
+            sincronizarHuesped(conexion, reserva.getHuesped());
 
         } catch (SQLException e) {
             throw new PersistenciaException(

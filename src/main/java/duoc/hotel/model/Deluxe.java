@@ -18,34 +18,41 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
     private boolean terrazaPrivada;
     private double horasGimnasio;
 
-    public Deluxe(String codigo, String rutHuesped, LocalDate fechaInicio,
-                    int noches, int personas, boolean minibar, boolean terrazaPrivada) {
-        super(codigo, rutHuesped, fechaInicio, noches, personas);
+    public Deluxe(String codigo, Huesped huesped, LocalDate fechaInicio,
+                  int noches, int personas, boolean minibar, boolean terrazaPrivada) {
+        super(codigo, huesped, fechaInicio, noches, personas);
         this.minibar = minibar;
         this.terrazaPrivada = terrazaPrivada;
         this.horasGimnasio = 0;
     }
+
     public boolean isMinibar() {
         return minibar;
     }
+
     public void setMinibar(boolean minibar) {
         this.minibar = minibar;
     }
+
     public boolean isTerrazaPrivada() {
         return terrazaPrivada;
     }
+
     public void setTerrazaPrivada(boolean terrazaPrivada) {
         this.terrazaPrivada = terrazaPrivada;
     }
+
     public double getHorasGimnasio() {
         return horasGimnasio;
     }
+
     public void setHorasGimnasio(double horasGimnasio) {
         if (horasGimnasio < 0 || horasGimnasio > MAX_HORAS) {
             throw new IllegalArgumentException("las horas de Gimnasio deben estar entre 0 y 2");
         }
         this.horasGimnasio = horasGimnasio;
     }
+
     @Override
     public void solicitarHoras(double horas){
         if (horas < MIN_HORAS_PEDIDO || horas > MAX_HORAS) {
@@ -57,6 +64,7 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
         }
         horasGimnasio += horas;
     }
+
     @Override
     public String consultarDisponibilidad() {
         double restantes = MAX_HORAS - horasGimnasio;
@@ -65,17 +73,21 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
         }
         return "No disponible: ya uso sus 2 horas";
     }
+
     private String formatear(double horas) {
         return String.format(LOCALE_CL, "%.1f", horas);
     }
+
     @Override
     public String getTipo(){
         return TIPO;
     }
+
     @Override
     public String getPrefijoCodigo(){
         return PREFIJO;
     }
+
     @Override
     public double calcularCostoEstadia(){
         double costo = PRECIO_NOCHE * getNoches();

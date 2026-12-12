@@ -12,32 +12,40 @@ public class Standard extends Reserva {
     private boolean wifi;
     private boolean televisor;
 
-    public Standard(String codigo, String rutHuesped, LocalDate fechaInicio,
+    public Standard(String codigo, Huesped huesped, LocalDate fechaInicio,
                     int noches, int personas, boolean wifi, boolean televisor) {
-        super(codigo, rutHuesped, fechaInicio, noches, personas);
+
+        super(codigo, huesped, fechaInicio, noches, personas);
         this.wifi = wifi;
         this.televisor = televisor;
     }
+
     public boolean isWifi() {
         return wifi;
     }
+
     public void setWifi(boolean wifi) {
         this.wifi = wifi;
     }
+
     public boolean isTelevisor() {
         return televisor;
     }
+
     public void setTelevisor(boolean televisor) {
         this.televisor = televisor;
     }
+
     @Override
     public String getTipo() {
         return TIPO;
     }
+
     @Override
     public String getPrefijoCodigo(){
         return PREFIJO;
     }
+
     @Override
     public double calcularCostoEstadia(){
         double costo= PRECIO_NOCHE * getNoches();

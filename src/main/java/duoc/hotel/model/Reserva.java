@@ -10,16 +10,16 @@ public abstract class Reserva {
 
     private int id;
     private final String codigo;
-    private String rutHuesped;
+    private Huesped huesped;
     private LocalDate fechaInicio;
     private int noches;
     private int personas;
     private String estado;
 
-    protected Reserva(String codigo, String rutHuesped, LocalDate fechaInicio,
-                      int noches, int personas) {
+    protected Reserva(String codigo, Huesped huesped,
+                      LocalDate fechaInicio, int noches, int personas) {
         this.codigo = validarCodigo(codigo);
-        setRutHuesped(rutHuesped);
+        setHuesped(huesped);
         setFechaInicio(fechaInicio);
         setNoches(noches);
         setPersonas(personas);
@@ -43,35 +43,56 @@ public abstract class Reserva {
     public int getId() {
         return id;
     }
+
     public void setId(int id) {
-        if(id < 0) {
+        if (id < 0) {
             throw new IllegalArgumentException("El id no puede ser un numero negativo");
         }
         this.id = id;
     }
+
     public String getCodigo() {
         return codigo;
     }
+
+    public Huesped getHuesped() {
+        return huesped;
+    }
+
     public String getRutHuesped() {
-        return rutHuesped;
+        return huesped.getRut();
     }
-    public void setRutHuesped(String rutHuesped) {
-        this.rutHuesped = Huesped.validarRut(rutHuesped);
+
+    public void setHuesped(Huesped huesped) {
+        if (huesped == null) {
+            throw new IllegalArgumentException(
+                    "Debe indicar un huésped");
+        }
+        this.huesped = huesped;
     }
+
+    public void setHuesped(String rut, String nombreCompleto,
+                           String nacionalidad) {
+        setHuesped(new Huesped(rut, nombreCompleto, nacionalidad));
+    }
+
     public LocalDate getFechaInicio() {
         return fechaInicio;
     }
+
     public void setFechaInicio(LocalDate fechaInicio) {
         if(fechaInicio == null) {
             throw new IllegalArgumentException("La fecha de inicio no puede estar vacío");
         }
         this.fechaInicio = fechaInicio;
     }
+
     public int getNoches() {
         return noches;
     }
+
     public void setNoches(int noches) {
-        if(noches < 1 || noches > 30) {
+        if (noches < 1 || noches > 30) {
             throw new IllegalArgumentException("La cantidad de noches debe estar entre 1 y 30");
         }
         this.noches = noches;
@@ -80,11 +101,10 @@ public abstract class Reserva {
     public int getPersonas() {
         return personas;
     }
+
     public void setPersonas(int personas) {
         if (personas < 1 || personas > 4) {
-            throw new IllegalArgumentException(
-                    "La cantidad de personas debe estar entre 1 y 4"
-            );
+            throw new IllegalArgumentException("La cantidad de personas debe estar entre 1 y 4");
         }
         this.personas = personas;
     }
@@ -107,6 +127,7 @@ public abstract class Reserva {
             throw new IllegalStateException("Reserva finalizada, fin del proceso");
         }
     }
+
     public abstract String getTipo();
     public abstract String getPrefijoCodigo();
     public abstract double calcularCostoEstadia();
