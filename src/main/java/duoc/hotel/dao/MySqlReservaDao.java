@@ -39,7 +39,7 @@ public class MySqlReservaDao implements ReservaDao {
     private static final String SQL_CONTAR_POR_HUESPED= "SELECT COUNT(*) FROM reservas WHERE rut_huesped= ?";
 
     private static final  String SQL_OBTENER_HUESPEDES= """
-            SELECT DISTINCT rut_huesped, nobre_huesped, nacionalidad
+            SELECT DISTINCT rut_huesped, nombre_huesped, nacionalidad
             FROM reservas
             ORDER BY nombre_huesped
             """;
