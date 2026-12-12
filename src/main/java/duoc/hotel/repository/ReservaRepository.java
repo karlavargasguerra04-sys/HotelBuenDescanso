@@ -59,4 +59,25 @@ public class ReservaRepository {
         reservas.remove(reserva);
     }
 
+    public void actualizar(Reserva seleccionada, Reserva editada) throws PersistenciaException {
+        if (seleccionada == null || reservas.contains(seleccionada)) {
+            throw new IllegalArgumentException("Seleccione una reserva para actualizar.");
+        }
+        if (editada == null) {
+            throw new IllegalArgumentException("Debe de indicar los datos de la reserva.");
+        }
+
+        if(!seleccionada.getCodigo().equals(editada.getCodigo())){
+            throw new IllegalArgumentException("No se puede modificar el código.");
+        }
+
+        if(!seleccionada.getRutHuesped().equals(editada.getRutHuesped())) {
+            int cantidad = dao.contarPorHuesped(editada.getRutHuesped());
+            if (cantidad >= Huesped.MAX_RESERVAS){
+                throw new IllegalArgumentException("El huésped alcanzo el límite de reservas (6).");
+            }
+        }
+        dao.actualizar(editada,editada.getHuesped());
+        cargar();
+    }
 }
