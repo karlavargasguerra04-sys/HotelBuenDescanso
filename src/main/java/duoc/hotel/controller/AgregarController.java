@@ -204,14 +204,6 @@ public class AgregarController {
             }
         }
 
-        public void configurar(ReservaRepository repository, Reserva reserva){
-            this.repository = repository;
-            enEdicion = reserva;
-            if (reserva != null) {
-                cargarDatos(reserva);
-            }
-        }
-
         private void  mostrarError(String mensaje){
             lblMensaje.setText(mensaje);
         }
