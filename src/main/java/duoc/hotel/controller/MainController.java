@@ -24,6 +24,7 @@ import java.util.Optional;
 public class MainController {
 
     //region @FXML
+    @FXML private TextField txtBuscar;
     @FXML private TableView<Reserva> tabla;
     @FXML private TableColumn<Reserva, String> colCodigo;
     @FXML private TableColumn<Reserva, String> colRut;
