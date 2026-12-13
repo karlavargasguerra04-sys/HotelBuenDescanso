@@ -1,5 +1,6 @@
 package duoc.hotel.controller;
 
+import duoc.hotel.dao.PersistenciaException;
 import duoc.hotel.model.*;
 import duoc.hotel.repository.ReservaRepository;
 import javafx.fxml.FXML;
@@ -10,7 +11,9 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
+
 import java.awt.*;
+import java.time.LocalDate;
 
 public class AgregarController {
 
@@ -126,5 +129,135 @@ public class AgregarController {
             }
         }
 
+        private Reserva crearDesdeFormulario(){
+            Huesped huesped = new Huesped(txtRut.getText(), txtNombre.getText(), cbNacionalidad.getValue());
+            String codigo = txtCodigo.getText();
+            String tipo = cbTipo.getValue();
+            LocalDate fechaInicio = dpInicial.getValue();
+            int noches = leerEntero(txtNoches.getText(), "Ingresa las noches en números");
+            int personas = leerEntero(txtPersonas.getText(), "Ingresa a las personas en números");
+            Reserva reserva;
 
+            if (Standard.TIPO.equals(tipo)) {
+                reserva = new Standard(codigo, huesped, fechaInicio, noches, personas, chkWifi.isSelected(), chkTelevisor.isSelected());
+            }else if (Superior.TIPO.equals(tipo)) {
+                String salaEstar;
+                if(chkSofa.isSelected()){
+                    salaEstar = Superior.SOFA_CAMA;
+                }else{
+                    salaEstar = Superior.NORMAL;
+                }
+                reserva = new Superior(codigo, huesped, fechaInicio, noches, personas, chkBanera.isSelected(), salaEstar);
+            }else if (Deluxe.TIPO.equals(tipo)) {
+                Deluxe deluxe = new Deluxe(codigo, huesped, fechaInicio, noches, personas, chkMinibar.isSelected(), chkTerraza.isSelected());
+                deluxe.setHorasGimnasio(horasGimnasio);
+                reserva = deluxe;
+            }else{
+                throw new IllegalArgumentException("Selecciona un tipo de habitación");
+            }
+            if (enEdicion != null) {
+                reserva.setEstado(enEdicion.getEstado());
+                if (!reserva.getEstado().equals(cbEstado.getValue())) {
+                    reserva.avanzarEstado();
+                }
+            }
+            return reserva;
+        }
+
+        @FXML
+        private void solicitarHoras(){
+            lblMensaje.setText("");
+            try {
+                if (crearDesdeFormulario() instanceof  Deluxe deluxe) {
+                    deluxe.solicitarHoras(leerDecimal(txtHoras.getText()));
+                    horasGimnasio = deluxe.getHorasGimnasio();
+                    txtEstado.setText(deluxe.consultarDisponibilidad());
+                    txtHoras.clear();
+                }
+            }catch (IllegalArgumentException e){
+                mostrarError(e.getMessage());
+            }
+        }
+
+        @FXML
+        private void consultarDisponibilidad(){
+            lblMensaje.setText("");
+            try {
+                if (crearDesdeFormulario() instanceof  Deluxe deluxe) {
+                    txtEstado.setText(deluxe.consultarDisponibilidad());
+                }
+            }catch (IllegalArgumentException e){
+                mostrarError(e.getMessage());
+            }
+        }
+
+        public void configurar(ReservaRepository repository, Reserva reserva){
+            this.repository = repository;
+            enEdicion = reserva;
+            if (reserva != null) {
+                cargarDatos(reserva);
+            }
+        }
+
+        private void  mostrarError(String mensaje){
+            lblMensaje.setText(mensaje);
+        }
+
+        @FXML
+        private void onRegistrar(){
+            if (repository == null) {
+                mostrarError("conectar el formulario con la ventana principal");
+                return;
+            }
+            try{
+                Reserva reserva = crearDesdeFormulario();
+                if (reserva instanceof Deluxe && !txtHoras.getText().isBlank()) {
+                    mostrarError("Presiona solicitar o borra las horas antes de guardar");
+                    return;
+                }
+                if (enEdicion == null) {
+                    repository.registrar(reserva);
+                }else{
+                    repository.actualizar(enEdicion, reserva);
+                }
+                limpiarFormulario();
+                lblMensaje.setText("Reserva guardada correctamente");
+            }catch (IllegalArgumentException | IllegalStateException | PersistenciaException e){
+                mostrarError(e.getMessage());
+            }
+        }
+
+        @FXML
+        private void onCancelar(){
+            limpiarFormulario();
+            lblMensaje.setText("");
+        }
+
+        private void limpiarFormulario() {
+            enEdicion = null;
+            txtRut.clear();
+            txtNombre.clear();
+            cbNacionalidad.setValue(null);
+            txtCodigo.clear();
+            txtCodigo.setDisable(false);
+            cbTipo.setValue(null);
+            cbTipo.setDisable(false);
+            dpInicial.setValue(null);
+            txtNoches.clear();
+            txtPersonas.clear();
+            cbEstado.getItems().setAll(Reserva.ESTADO_SOLICITADA);
+            cbEstado.setValue(Reserva.ESTADO_SOLICITADA);
+            cbEstado.setDisable(true);
+            chkWifi.setSelected(false);
+            chkTelevisor.setSelected(false);
+            chkBanera.setSelected(false);
+            chkSofa.setSelected(false);
+            chkMinibar.setSelected(false);
+            chkTerraza.setSelected(false);
+            horasGimnasio = 0;
+            txtHoras.clear();
+            txtEstado.setText("");
+            actualizarCamposPorTipo();
+            btnAgregar.setText("Agregar");
+        }
 }
