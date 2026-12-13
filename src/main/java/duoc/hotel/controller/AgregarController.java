@@ -78,7 +78,20 @@ public class AgregarController {
             gpSuperior.setDisable(!Superior.TIPO.equals(tipo));
             gpDeluxe.setDisable(!Deluxe.TIPO.equals(tipo));
             vbxGimnasio.setDisable(!Deluxe.TIPO.equals(tipo));
+
+            if (!Standard.TIPO.equals(tipo)){
+                chkWifi.setSelected(false);
+                chkTelevisor.setSelected(false);
+            }
+
+            if (!Superior.TIPO.equals(tipo)){
+                chkBanera.setSelected(false);
+                chkSofa.setSelected(false);
+            }
+
             if (!Deluxe.TIPO.equals(tipo)) {
+                chkMinibar.setSelected(false);
+                chkTerraza.setSelected(false);
                 horasGimnasio = 0;
                 txtHoras.clear();
                 txtEstado.setText("");
