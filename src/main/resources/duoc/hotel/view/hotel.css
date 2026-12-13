@@ -1,0 +1,9 @@
+.root {
+    -fx-background-color: #F9F8F6;
+}
+
+.button {
+    -fx-background-color: #415A77;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 5;
+}
