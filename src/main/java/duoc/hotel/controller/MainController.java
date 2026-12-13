@@ -71,6 +71,7 @@ public class MainController {
         colTotal.setCellValueFactory(dato -> new ReadOnlyStringWrapper(String.format(Locale.forLanguageTag("es-CL"), "$%,.0f", dato.getValue().calcularCostoEstadia())));
 
         tabla.setItems(filas);
+        txtBuscar.textProperty().addListener((obs, anterior, actual) -> filtrarReservas(actual));
         btnEditar.setDisable(true);
         btnEliminar.setDisable(true);
         tabla.getSelectionModel().selectedItemProperty().addListener(
