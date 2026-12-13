@@ -11,9 +11,10 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
-
-import java.awt.*;
-import java.time.LocalDate;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.stage.Stage;
 
 public class AgregarController {
 
@@ -47,6 +48,16 @@ public class AgregarController {
         private ReservaRepository repository;
         private Reserva enEdicion;
         private double horasGimnasio;
+        private Stage ventana;
+
+        public void configurar(ReservaRepository repository, Reserva reserva, Stage ventana) {
+                this.repository = repository;
+                this.enEdicion = reserva;
+                this.ventana = ventana;
+                if (reserva != null) {
+                        cargarDatos(reserva);
+                }
+        }
 
         @FXML
         private void initialize() {
