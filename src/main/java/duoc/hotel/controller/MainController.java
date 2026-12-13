@@ -39,6 +39,8 @@ public class MainController {
     @FXML private Button btnRegistrar;
     @FXML private Button btnEditar;
     @FXML private Button btnEliminar;
+    @FXML private Label lblCantidadReservas;
+    @FXML private Label lblTotalReservas;
     //endregion
 
     private final ObservableList<Reserva> filas =
@@ -121,6 +123,8 @@ public class MainController {
         for (Reserva reserva : reservas) {
             totalReservas += reserva.calcularCostoEstadia();
         }
+        lblCantidadReservas.setText("Cantidad de reservas: " + cantidadReservas);
+        lblTotalReservas.setText(String.format(Locale.forLanguageTag("es-CL"), "Total: $%,.0f", totalReservas));
     }
 
     @FXML
