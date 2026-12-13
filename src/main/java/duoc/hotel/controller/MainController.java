@@ -123,6 +123,11 @@ public class MainController {
         }
     }
 
+    @FXML
+    private void buscarReservas() {
+        filtrarReservas(txtBuscar.getText());
+    }
+
     private void filtrarReservas(String texto) {
         criterio = texto.trim().toUpperCase();
         actualizarTabla();
