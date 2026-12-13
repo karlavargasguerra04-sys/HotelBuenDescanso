@@ -351,8 +351,8 @@
                                     </font>
                                 </Text>
                                 <TextField fx:id="txtHoras" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="48.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" />
-                                <Button fx:id="btnSolicitar" mnemonicParsing="false" style="-fx-background-color: #415A77; -fx-text-fill: #FFFFFF; -fx-background-radius: 5;" text="Solicitar" GridPane.columnIndex="2" />
-                                <Button fx:id="btnDisponibilidad" mnemonicParsing="false" style="-fx-background-color: #415A77; -fx-text-fill: #FFFFFF; -fx-background-radius: 5;" text="Ver Disponibilidad" GridPane.columnIndex="3" />
+                                <Button fx:id="btnSolicitar" mnemonicParsing="false" onAction="#solicitarHoras" style="-fx-background-color: #415A77; -fx-text-fill: #FFFFFF; -fx-background-radius: 5;" text="Solicitar" GridPane.columnIndex="2" />
+                                <Button fx:id="btnDisponibilidad" mnemonicParsing="false" onAction="#consultarDisponibilidad" style="-fx-background-color: #415A77; -fx-text-fill: #FFFFFF; -fx-background-radius: 5;" text="Ver Disponibilidad" GridPane.columnIndex="3" />
                             </children>
                         </GridPane>
                         <GridPane prefHeight="20.0" prefWidth="369.0">
@@ -393,10 +393,11 @@
                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
               </rowConstraints>
                <children>
-                  <Button fx:id="btnAgregar" mnemonicParsing="false" prefHeight="25.0" prefWidth="96.0" text="Agregar" />
-                  <Button fx:id="btnCancelar" mnemonicParsing="false" prefHeight="25.0" prefWidth="88.0" text="Cancelar" GridPane.columnIndex="1" />
+                   <Button fx:id="btnAgregar" mnemonicParsing="false" onAction="#onRegistrar" prefHeight="25.0" prefWidth="96.0" text="Agregar" />
+                   <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#onCancelar" prefHeight="25.0" prefWidth="88.0" text="Cancelar" GridPane.columnIndex="1" />
                </children>
             </GridPane>
+                <Label fx:id="lblMensaje" maxWidth="Infinity" minHeight="34" wrapText="true"/>
             </children>
             <padding>
                 <Insets bottom="8.0" left="8.0" right="8.0" />
