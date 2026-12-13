@@ -25,3 +25,16 @@
 .encabezado {
     -fx-background-color: #1B263B;
 }
+
+.grupo-datos {
+    -fx-border-color: #415A77;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-padding: 8;
+}
+
+.campo-datos {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #415A77;
+    -fx-border-radius: 4;
+}

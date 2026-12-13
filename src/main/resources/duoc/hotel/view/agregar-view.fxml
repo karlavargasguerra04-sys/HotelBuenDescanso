@@ -7,12 +7,12 @@
 
 <AnchorPane prefHeight="658.0" prefWidth="420.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="duoc.hotel.controller.AgregarController">
     <children>
-        <VBox prefHeight="658.0" prefWidth="420.0" style="-fx-background-color: #F9F8F6;" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
+        <VBox prefHeight="658.0" prefWidth="420.0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
             <children>
                 <HBox prefHeight="8.0" prefWidth="384.0" />
                 <VBox prefHeight="134.0" prefWidth="404.0">
                     <children>
-                        <GridPane prefHeight="128.0" prefWidth="378.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
+                        <GridPane prefHeight="128.0" prefWidth="378.0" styleClass="grupo-datos">
                             <columnConstraints>
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="165.6666717529297" minWidth="10.0" prefWidth="129.3333282470703" />
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="305.99999618530273" minWidth="10.0" prefWidth="207.6666717529297" />
@@ -40,7 +40,7 @@
                                         <Font name="Sylfaen" size="12.0" />
                                     </font>
                                 </Text>
-                                <TextField fx:id="txtRut" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <TextField fx:id="txtRut" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" styleClass="campo-datos" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                     <GridPane.margin>
                                         <Insets />
                                     </GridPane.margin>
@@ -53,8 +53,8 @@
                                         <Insets left="5.0" />
                                     </GridPane.margin>
                                 </Text>
-                                <TextField fx:id="txtNombre" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                                <ComboBox fx:id="cbNacionalidad" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" promptText="Seleccione" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                <TextField fx:id="txtNombre" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" styleClass="campo-datos" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                <ComboBox fx:id="cbNacionalidad" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" promptText="Seleccione" styleClass="campo-datos" GridPane.columnIndex="1" GridPane.rowIndex="3" />
                                 <Text fill="#1e2022" strokeType="OUTSIDE" strokeWidth="0.0" text="Datos del huésped" wrappingWidth="109.47002410888672">
                                     <font>
                                         <Font name="Gabriola" size="18.0" />
@@ -73,7 +73,7 @@
                         <Insets />
                     </opaqueInsets>
                 </VBox>
-                <VBox maxWidth="-Infinity" prefHeight="190.0" prefWidth="404.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
+                <VBox maxWidth="-Infinity" prefHeight="190.0" prefWidth="404.0" styleClass="grupo-datos">
                     <children>
                         <GridPane prefHeight="122.0" prefWidth="337.0">
                             <columnConstraints>
@@ -111,7 +111,7 @@
                                         <Insets left="5.0" />
                                     </GridPane.margin>
                                 </Text>
-                                <TextField fx:id="txtCodigo" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                <TextField fx:id="txtCodigo" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" styleClass="campo-datos" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                                 <Text fill="#1e2022" strokeType="OUTSIDE" strokeWidth="0.0" text="Datos de la reserva" wrappingWidth="109.47002410888672">
                                     <font>
                                         <Font name="Gabriola" size="18.0" />
@@ -120,8 +120,8 @@
                                         <Insets left="5.0" />
                                     </GridPane.margin>
                                 </Text>
-                                <ComboBox fx:id="cbTipo" prefHeight="25.0" prefWidth="185.0" promptText="Seleccione" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                                <DatePicker fx:id="dpInicial" prefHeight="27.0" prefWidth="185.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                <ComboBox fx:id="cbTipo" prefHeight="25.0" prefWidth="185.0" promptText="Seleccione" styleClass="campo-datos" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                <DatePicker fx:id="dpInicial" prefHeight="27.0" prefWidth="185.0" styleClass="campo-datos" GridPane.columnIndex="1" GridPane.rowIndex="3" />
                             </children>
                         </GridPane>
                         <GridPane prefHeight="30.0" prefWidth="337.0">
@@ -143,13 +143,13 @@
                                         <Font name="Sylfaen" size="12.0" />
                                     </font>
                                 </Text>
-                                <TextField fx:id="txtNoches" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="43.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" />
+                                <TextField fx:id="txtNoches" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="43.0" styleClass="campo-datos" GridPane.columnIndex="1" />
                                 <Text fill="#1e2022" strokeType="OUTSIDE" strokeWidth="0.0" text="Personas (1-4)" GridPane.columnIndex="2">
                                     <font>
                                         <Font name="Sylfaen" size="12.0" />
                                     </font>
                                 </Text>
-                                <TextField fx:id="txtPersonas" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="44.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="3" />
+                                <TextField fx:id="txtPersonas" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="44.0" styleClass="campo-datos" GridPane.columnIndex="3" />
                             </children>
                         </GridPane>
                         <GridPane prefHeight="36.0" prefWidth="337.0">
@@ -169,7 +169,7 @@
                                         <Font name="Sylfaen" size="12.0" />
                                     </font>
                                 </Text>
-                                <ComboBox fx:id="cbEstado" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" promptText="Seleccione" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" />
+                                <ComboBox fx:id="cbEstado" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="185.0" promptText="Seleccione" styleClass="campo-datos" GridPane.columnIndex="1" />
                             </children>
                         </GridPane>
                     </children>
@@ -180,7 +180,7 @@
                 <HBox prefHeight="8.0" prefWidth="384.0" />
                 <VBox prefHeight="60.0" prefWidth="404.0">
                     <children>
-                        <GridPane fx:id="gpStandard" prefHeight="128.0" prefWidth="378.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
+                        <GridPane fx:id="gpStandard" prefHeight="128.0" prefWidth="378.0" styleClass="grupo-datos">
                             <columnConstraints>
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="165.6666717529297" minWidth="10.0" prefWidth="129.3333282470703" />
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="305.99999618530273" minWidth="10.0" prefWidth="207.6666717529297" />
@@ -227,7 +227,7 @@
                         <Insets />
                     </opaqueInsets>
                     <children>
-                        <GridPane fx:id="gpSuperior" prefHeight="128.0" prefWidth="378.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
+                        <GridPane fx:id="gpSuperior" prefHeight="128.0" prefWidth="378.0" styleClass="grupo-datos">
                             <columnConstraints>
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="165.6666717529297" minWidth="10.0" prefWidth="129.3333282470703" />
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="305.99999618530273" minWidth="10.0" prefWidth="207.6666717529297" />
@@ -271,7 +271,7 @@
                         <Insets />
                     </opaqueInsets>
                     <children>
-                        <GridPane fx:id="gpDeluxe" prefHeight="128.0" prefWidth="378.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
+                        <GridPane fx:id="gpDeluxe" prefHeight="128.0" prefWidth="378.0" styleClass="grupo-datos">
                             <columnConstraints>
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="165.6666717529297" minWidth="10.0" prefWidth="129.3333282470703" />
                                 <ColumnConstraints hgrow="SOMETIMES" maxWidth="305.99999618530273" minWidth="10.0" prefWidth="207.6666717529297" />
@@ -310,7 +310,7 @@
                     </children>
                 </VBox>
                 <HBox prefHeight="8.0" prefWidth="384.0" />
-                <VBox fx:id="vbxGimnasio" maxWidth="-Infinity" prefHeight="78.0" prefWidth="404.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
+                <VBox fx:id="vbxGimnasio" maxWidth="-Infinity" prefHeight="78.0" prefWidth="404.0" styleClass="grupo-datos">
                     <children>
                         <GridPane prefHeight="23.0" prefWidth="369.0">
                             <columnConstraints>
@@ -350,9 +350,9 @@
                                         <Font name="Sylfaen" size="12.0" />
                                     </font>
                                 </Text>
-                                <TextField fx:id="txtHoras" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="48.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #415A77; -fx-border-radius: 4;" GridPane.columnIndex="1" />
-                                <Button fx:id="btnSolicitar" mnemonicParsing="false" onAction="#solicitarHoras" style="-fx-background-color: #415A77; -fx-text-fill: #FFFFFF; -fx-background-radius: 5;" text="Solicitar" GridPane.columnIndex="2" />
-                                <Button fx:id="btnDisponibilidad" mnemonicParsing="false" onAction="#consultarDisponibilidad" style="-fx-background-color: #415A77; -fx-text-fill: #FFFFFF; -fx-background-radius: 5;" text="Ver Disponibilidad" GridPane.columnIndex="3" />
+                                <TextField fx:id="txtHoras" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="48.0" styleClass="campo-datos" GridPane.columnIndex="1" />
+                                <Button fx:id="btnSolicitar" mnemonicParsing="false" onAction="#solicitarHoras" text="Solicitar" GridPane.columnIndex="2" />
+                                <Button fx:id="btnDisponibilidad" mnemonicParsing="false" onAction="#consultarDisponibilidad" text="Ver Disponibilidad" GridPane.columnIndex="3" />
                             </children>
                         </GridPane>
                         <GridPane prefHeight="20.0" prefWidth="369.0">
