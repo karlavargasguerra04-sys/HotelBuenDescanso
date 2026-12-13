@@ -225,8 +225,7 @@ public class AgregarController {
                 }else{
                     repository.actualizar(enEdicion, reserva);
                 }
-                limpiarFormulario();
-                lblMensaje.setText("Reserva guardada correctamente");
+                ventana.close();
             }catch (IllegalArgumentException | IllegalStateException | PersistenciaException e){
                 mostrarError(e.getMessage());
             }
