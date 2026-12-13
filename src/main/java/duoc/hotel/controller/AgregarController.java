@@ -1,6 +1,5 @@
 package duoc.hotel.controller;
 
-import duoc.hotel.dao.PersistenciaException;
 import duoc.hotel.model.*;
 import duoc.hotel.repository.ReservaRepository;
 import javafx.fxml.FXML;
@@ -11,9 +10,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
-
 import java.awt.*;
-import java.time.LocalDate;
 
 public class AgregarController {
 
