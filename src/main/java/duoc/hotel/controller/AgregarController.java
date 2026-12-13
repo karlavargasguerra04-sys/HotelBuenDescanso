@@ -260,4 +260,5 @@ public class AgregarController {
             actualizarCamposPorTipo();
             btnAgregar.setText("Agregar");
         }
+
 }
