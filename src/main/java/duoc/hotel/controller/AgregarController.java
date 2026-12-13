@@ -235,33 +235,4 @@ public class AgregarController {
         private void onCancelar(){
         ventana.close();
         }
-
-        private void limpiarFormulario() {
-            enEdicion = null;
-            txtRut.clear();
-            txtNombre.clear();
-            cbNacionalidad.setValue(null);
-            txtCodigo.clear();
-            txtCodigo.setDisable(false);
-            cbTipo.setValue(null);
-            cbTipo.setDisable(false);
-            dpInicial.setValue(null);
-            txtNoches.clear();
-            txtPersonas.clear();
-            cbEstado.getItems().setAll(Reserva.ESTADO_SOLICITADA);
-            cbEstado.setValue(Reserva.ESTADO_SOLICITADA);
-            cbEstado.setDisable(true);
-            chkWifi.setSelected(false);
-            chkTelevisor.setSelected(false);
-            chkBanera.setSelected(false);
-            chkSofa.setSelected(false);
-            chkMinibar.setSelected(false);
-            chkTerraza.setSelected(false);
-            horasGimnasio = 0;
-            txtHoras.clear();
-            txtEstado.setText("");
-            actualizarCamposPorTipo();
-            btnAgregar.setText("Agregar");
-        }
-
 }
