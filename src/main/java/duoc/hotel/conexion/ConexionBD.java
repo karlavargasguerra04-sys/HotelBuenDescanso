@@ -16,4 +16,10 @@ public class ConexionBD {
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USUARIO, CLAVE);
     }
+
+    public static void cerrarConexion(Connection conexion) throws SQLException {
+        if (conexion != null) {
+            conexion.close();
+        }
+    }
 }
