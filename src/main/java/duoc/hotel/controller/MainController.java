@@ -1,5 +1,6 @@
 package duoc.hotel.controller;
 
+import duoc.hotel.App;
 import duoc.hotel.dao.MySqlReservaDao;
 import duoc.hotel.dao.PersistenciaException;
 import duoc.hotel.model.Reserva;
@@ -9,8 +10,13 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -18,6 +24,7 @@ import java.util.Optional;
 public class MainController {
 
     //region @FXML
+    @FXML private TextField txtBuscar;
     @FXML private TableView<Reserva> tabla;
     @FXML private TableColumn<Reserva, String> colCodigo;
     @FXML private TableColumn<Reserva, String> colRut;
@@ -42,9 +49,9 @@ public class MainController {
                     new MySqlReservaDao()
             );
 
-    private Reserva enEdicion;
     private int cantidadReservas;
     private double totalReservas;
+    private String criterio = "";
 
     @FXML
     private void initialize() {
@@ -69,17 +76,17 @@ public class MainController {
                     btnEliminar.setDisable(actual == null);
                 });
 
+        btnRegistrar.setOnAction(evento -> abrirFormulario(null));
+        btnEditar.setOnAction(evento -> onEditar());
         btnEliminar.setOnAction(evento -> eliminar());
 
         cargarTabla();
     }
 
-
     private void cargarTabla() {
         try {
             repository.cargar();
             actualizarTabla();
-            tabla.setPlaceholder(new Label("No hay reservas registradas."));
         } catch (PersistenciaException e) {
             tabla.setPlaceholder(new Label(e.getMessage()));
         }
@@ -87,8 +94,23 @@ public class MainController {
 
     private void actualizarTabla() {
         List<Reserva> reservas = repository.listar();
+        filas.clear();
 
-        filas.setAll(reservas);
+        for (Reserva reserva : reservas) {
+            if (reserva.getCodigo().contains(criterio) || reserva.getRutHuesped().contains(criterio)
+                    || reserva.getHuesped().getNombreCompleto().toUpperCase().contains(criterio)) {
+                filas.add(reserva);
+            }
+        }
+
+        if (reservas.isEmpty()) {
+            tabla.setPlaceholder(new Label("No hay reservas registradas.")
+            );
+        } else if (filas.isEmpty()) {
+            tabla.setPlaceholder(new Label("No se encontraron reservas con esa búsqueda.")
+            );
+        }
+
         calcularIndicadores(reservas);
     }
 
@@ -98,6 +120,47 @@ public class MainController {
 
         for (Reserva reserva : reservas) {
             totalReservas += reserva.calcularCostoEstadia();
+        }
+    }
+
+    private void filtrarReservas(String texto) {
+        criterio = texto.trim().toUpperCase();
+        actualizarTabla();
+    }
+
+    private void onEditar() {
+        Reserva seleccionada = tabla.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+        abrirFormulario(seleccionada);
+    }
+
+    private void abrirFormulario(Reserva reserva) {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("view/agregar-view.fxml"));
+            Scene escena = new Scene(loader.load());
+            Stage ventana = new Stage();
+            ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.setScene(escena);
+
+            if (reserva == null) {
+                ventana.setTitle("Registrar reserva");
+            } else {
+                ventana.setTitle("Editar reserva");
+            }
+
+            AgregarController controlador = loader.getController();
+            controlador.configurar(repository, reserva, ventana);
+            ventana.showAndWait();
+            actualizarTabla();
+        } catch (IOException e) {
+            Alert error = new Alert(
+                    Alert.AlertType.ERROR,
+                    "No se pudo abrir el formulario. " + e.getMessage()
+            );
+
+            error.showAndWait();
         }
     }
 
