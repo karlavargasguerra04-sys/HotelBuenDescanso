@@ -233,8 +233,7 @@ public class AgregarController {
 
         @FXML
         private void onCancelar(){
-            limpiarFormulario();
-            lblMensaje.setText("");
+        ventana.close();
         }
 
         private void limpiarFormulario() {
