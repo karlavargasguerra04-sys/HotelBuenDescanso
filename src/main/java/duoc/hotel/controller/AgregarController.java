@@ -16,6 +16,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
+import java.time.LocalDate;
+
 public class AgregarController {
 
         @FXML private TextField txtRut;
