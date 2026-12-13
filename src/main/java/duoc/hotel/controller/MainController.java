@@ -50,6 +50,7 @@ public class MainController {
 
     private int cantidadReservas;
     private double totalReservas;
+    private String criterio = "";
 
     @FXML
     private void initialize() {
@@ -85,7 +86,6 @@ public class MainController {
         try {
             repository.cargar();
             actualizarTabla();
-            tabla.setPlaceholder(new Label("No hay reservas registradas."));
         } catch (PersistenciaException e) {
             tabla.setPlaceholder(new Label(e.getMessage()));
         }
@@ -93,8 +93,23 @@ public class MainController {
 
     private void actualizarTabla() {
         List<Reserva> reservas = repository.listar();
+        filas.clear();
 
-        filas.setAll(reservas);
+        for (Reserva reserva : reservas) {
+            if (reserva.getCodigo().contains(criterio) || reserva.getRutHuesped().contains(criterio)
+                    || reserva.getHuesped().getNombreCompleto().toUpperCase().contains(criterio)) {
+                filas.add(reserva);
+            }
+        }
+
+        if (reservas.isEmpty()) {
+            tabla.setPlaceholder(new Label("No hay reservas registradas.")
+            );
+        } else if (filas.isEmpty()) {
+            tabla.setPlaceholder(new Label("No se encontraron reservas con esa búsqueda.")
+            );
+        }
+
         calcularIndicadores(reservas);
     }
 
@@ -105,6 +120,11 @@ public class MainController {
         for (Reserva reserva : reservas) {
             totalReservas += reserva.calcularCostoEstadia();
         }
+    }
+
+    private void filtrarReservas(String texto) {
+        criterio = texto.trim().toUpperCase();
+        actualizarTabla();
     }
 
     private void onEditar() {
