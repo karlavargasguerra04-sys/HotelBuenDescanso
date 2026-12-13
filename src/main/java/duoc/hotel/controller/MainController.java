@@ -17,6 +17,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -39,6 +40,8 @@ public class MainController {
     @FXML private Button btnRegistrar;
     @FXML private Button btnEditar;
     @FXML private Button btnEliminar;
+    @FXML private Label lblCantidadReservas;
+    @FXML private Label lblTotalReservas;
     //endregion
 
     private final ObservableList<Reserva> filas =
@@ -68,6 +71,7 @@ public class MainController {
         colTotal.setCellValueFactory(dato -> new ReadOnlyStringWrapper(String.format(Locale.forLanguageTag("es-CL"), "$%,.0f", dato.getValue().calcularCostoEstadia())));
 
         tabla.setItems(filas);
+        txtBuscar.textProperty().addListener((obs, anterior, actual) -> filtrarReservas(actual));
         btnEditar.setDisable(true);
         btnEliminar.setDisable(true);
         tabla.getSelectionModel().selectedItemProperty().addListener(
@@ -121,6 +125,13 @@ public class MainController {
         for (Reserva reserva : reservas) {
             totalReservas += reserva.calcularCostoEstadia();
         }
+        lblCantidadReservas.setText("Cantidad de reservas: " + cantidadReservas);
+        lblTotalReservas.setText(String.format(Locale.forLanguageTag("es-CL"), "Total: $%,.0f", totalReservas));
+    }
+
+    @FXML
+    private void buscarReservas() {
+        filtrarReservas(txtBuscar.getText());
     }
 
     private void filtrarReservas(String texto) {
@@ -140,6 +151,12 @@ public class MainController {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("view/agregar-view.fxml"));
             Scene escena = new Scene(loader.load());
+            URL urlCss = App.class.getResource("view/hotel.css");
+
+            if (urlCss != null) {
+                escena.getStylesheets().add(urlCss.toExternalForm());
+            }
+
             Stage ventana = new Stage();
             ventana.initModality(Modality.APPLICATION_MODAL);
             ventana.setScene(escena);

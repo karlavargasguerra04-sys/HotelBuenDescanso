@@ -75,7 +75,7 @@ public class Deluxe extends Reserva implements AccesoGimnasio{
     }
 
     private String formatear(double horas) {
-        return String.format(LOCALE_CL, "%.1f", horas);
+        return String.format(LOCALE_CL, "%.2f", horas);
     }
 
     @Override

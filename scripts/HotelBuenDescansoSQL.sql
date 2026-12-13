@@ -37,3 +37,13 @@ CREATE TABLE reservas (
     CONSTRAINT chk_hotel_estado CHECK (estado IN ('Solicitada', 'En curso', 'Finalizada')),
     CONSTRAINT chk_hotel_gimnasio CHECK (horas_gimnasio BETWEEN 0 AND 2)
 );
+
+INSERT INTO huespedes (rut_huesped, nombre_huesped, nacionalidad) VALUES
+    ('11.111.111', 'Huésped Prueba Uno', 'Chilena'),
+    ('22.222.222', 'Huésped Prueba Dos', 'Peruana');
+
+INSERT INTO reservas
+(codigo, rut_huesped, tipo_habitacion, fecha_inicio, noches, personas, estado, banera, sofa_cama)
+VALUES
+    ('SU901', '11.111.111', 'Superior', '2026-11-03', 3, 3, 'Solicitada', TRUE, TRUE),
+    ('SU902', '22.222.222', 'Superior', '2026-11-19', 1, 2, 'Solicitada', FALSE, FALSE);
