@@ -310,7 +310,7 @@
                     </children>
                 </VBox>
                 <HBox prefHeight="8.0" prefWidth="384.0" />
-                <VBox fx:id="vbxGimnasio" maxWidth="-Infinity" prefHeight="92.0" prefWidth="404.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
+                <VBox fx:id="vbxGimnasio" maxWidth="-Infinity" prefHeight="78.0" prefWidth="404.0" style="-fx-border-color: #415A77; -fx-border-width: 1; -fx-border-radius: 6; -fx-padding: 8;">
                     <children>
                         <GridPane prefHeight="23.0" prefWidth="369.0">
                             <columnConstraints>
@@ -384,6 +384,19 @@
                         <Insets left="30.0" />
                     </padding>
                 </VBox>
+            <GridPane>
+              <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+              </columnConstraints>
+              <rowConstraints>
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+              </rowConstraints>
+               <children>
+                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="96.0" text="Agregar" />
+                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="88.0" text="Cancelar" GridPane.columnIndex="1" />
+               </children>
+            </GridPane>
             </children>
             <padding>
                 <Insets bottom="8.0" left="8.0" right="8.0" />
