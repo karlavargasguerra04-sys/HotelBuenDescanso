@@ -17,6 +17,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -149,6 +150,12 @@ public class MainController {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource("view/agregar-view.fxml"));
             Scene escena = new Scene(loader.load());
+            URL urlCss = App.class.getResource("view/hotel.css");
+
+            if (urlCss != null) {
+                escena.getStylesheets().add(urlCss.toExternalForm());
+            }
+
             Stage ventana = new Stage();
             ventana.initModality(Modality.APPLICATION_MODAL);
             ventana.setScene(escena);
